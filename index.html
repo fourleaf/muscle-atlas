@@ -16,7 +16,7 @@
 .videoControls{display:inline-flex;flex-wrap:nowrap;gap:5px;margin:0;vertical-align:middle}.videoControls button{font-size:11px;line-height:1.3;font-weight:500;padding:5px 7px;border-radius:5px;white-space:nowrap;min-height:26px}.videoPosition{font-size:10px}.lesson>summary.videoHeading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;list-style:none}.videoHeading::-webkit-details-marker{display:none}.videoHeading::before,.lesson[open]>.videoHeading::before{display:none;content:none}.videoHeading .lessonTitle{flex:1;min-width:130px}.videoHeading .videoControls{flex-basis:100%;justify-content:flex-start;margin:2px 0 0;padding-left:22px}.videoCinema .videoControls{margin:0 0 10px}.videoControls button:focus-visible{outline:2px solid #d39563;outline-offset:2px}@media(max-width:480px){.videoHeading .videoControls{flex-basis:100%;justify-content:flex-start}}
 .favoriteVideo{flex:0 0 auto;display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:#75847d;font-size:25px;line-height:1;cursor:pointer}.favoriteVideo[aria-pressed="true"]{color:#b77b12;background:#fff3d5}.favoriteVideo:hover{background:#f7ecd2}.favoriteVideo:focus-visible{outline:2px solid #b77b12;outline-offset:2px}
 .favoriteVideo{width:30px;height:30px;border-radius:8px;color:#819087;font-size:inherit;transition:background .15s,color .15s}.favoriteVideo svg{display:block;width:19px;height:19px;overflow:visible}.favoriteVideo svg path{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:fill .15s}.favoriteVideo[aria-pressed="true"]{color:#345e50;background:#e7efe9}.favoriteVideo[aria-pressed="true"] svg path{fill:currentColor}.favoriteVideo:hover{color:#345e50;background:#edf2ed}.favoriteVideo:focus-visible{outline-color:#345e50}
-</style></head>
+.videoOriginal{display:inline-flex;align-items:center;margin-top:10px;padding:8px 12px;border-radius:7px;background:#345e50;color:#fff!important;text-decoration:none;font-size:13px;font-weight:600}.videoOriginal:hover{background:#244a3d}.videoOriginal:focus-visible{outline:2px solid #d39563;outline-offset:3px}</style></head>
 <body><header><div class="wrap bar"><div class="brand"><span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><path d="m3 15 5-7m0 10L16 6m-2 12 7-10"/></svg></span>肌动<em>BODY ATLAS</em></div><button id="guide" class="guide"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z"/></svg>我的收藏</button></div></header>
 <main class="wrap"><section class="intro"><div class="eyebrow">MUSCLE ATLAS</div><h1>肌肉训练图谱</h1><div class="modebar"><p id="introCopy"></p><div class="modes" role="group" aria-label="训练模式"><button data-mode="rehab" aria-pressed="true"><i data-icon="move"></i>康复练习</button><button data-mode="fitness" aria-pressed="false"><i data-icon="strength"></i>徒手健身</button></div></div></section>
 <div class="grid"><section class="card plate" aria-label="交互人体图"><div class="platehead"><h2 class="iconText"><i data-icon="crosshair"></i>人体肌肉图</h2><div class="seg" aria-label="人体视角"><button data-side="front" aria-pressed="true">正面</button><button data-side="back" aria-pressed="false">背面</button></div></div><div class="stage"><span class="viewname" id="viewname"></span><svg id="map" role="group" aria-label="点击肌肉打开教程"></svg></div><div class="mapfoot"><span><i data-icon="pointer"></i>点击肌肉或部位标注</span><span><i class="legend"></i>当前部位</span></div></section>
@@ -921,6 +921,17 @@ function closeVideo(){
  const {btn,frame,controls,status,timer}=activeVideo;clearTimeout(timer);frame.remove();controls.remove();status.remove();
  btn.textContent='▶ 页内播放';btn.setAttribute('aria-expanded','false');activeVideo=null;
 }
+function showVideoFallback(item,message){
+ if(!item||activeVideo!==item)return;
+ item.status.textContent=message;
+ const link=document.createElement('a');link.className='videoOriginal';
+ const video=videoLibrary[item.btn.closest('.videoCard').dataset.video];
+ const url=new URL('https://www.youtube.com/watch');url.searchParams.set('v',video.id);
+ if(video.start)url.searchParams.set('t',video.start+'s');
+ link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+ link.textContent='在 YouTube 打开原视频 ↗';link.setAttribute('aria-label','在 YouTube 打开原视频（新标签页）');
+ item.status.append(document.createElement('br'),link);
+}
 function showVideo(btn){
  const card=btn.closest('.videoCard'),video=videoLibrary[card.dataset.video];
  const alreadyOpen=activeVideo?.btn===btn;closeVideo();if(alreadyOpen)return;
@@ -937,7 +948,7 @@ function showVideo(btn){
  frame.title='YouTube · '+video.title;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=wrapper.href;
  btn.textContent='收起视频';btn.setAttribute('aria-expanded','true');
- const timer=setTimeout(()=>{status.textContent=local?'若播放器未出现，请双击项目中的「启动视频版.command」启动本地视频服务，再收起并重试。':'若播放器未出现，请检查网络能否访问 YouTube，或收起后重试。'},11000);
+ const timer=setTimeout(()=>{if(activeVideo?.frame!==frame)return;showVideoFallback(activeVideo,local?'若播放器未出现，请双击项目中的「启动视频版.command」启动本地视频服务，再收起并重试。':'若播放器未出现，请检查网络能否访问 YouTube，或收起后重试。')},11000);
  const header=card.closest('.lesson').querySelector(':scope > summary');
  if(!header.querySelector('.lessonTitle')){
   const title=document.createElement('span');title.className='lessonTitle';
@@ -956,8 +967,10 @@ window.addEventListener('message',event=>{
  clearTimeout(item.timer);
  if(msg.state==='loaded'){
   item.status.textContent='正在连接 YouTube…';
-  item.timer=setTimeout(()=>{item.status.textContent='若播放尚未开始，请点播放器中央的播放键，并确认网络可访问 YouTube。'},12000);
- }else if(msg.state==='error')item.status.textContent=msg.message;
+  item.timer=setTimeout(()=>{showVideoFallback(item,'本地播放页已加载，但尚未收到 YouTube 播放器响应。可能是连接缓慢、网络验证或浏览器拦截。若网络请求跳转到 google.com/sorry，请按 Google 页面提示手动完成验证，或联系网络管理员；本页不能自动识别跨域验证内容，也不会自动重试或绕过限制。')},12000);
+ }else if(msg.state==='error')showVideoFallback(item,msg.message);
+ else if(msg.state==='autoplay-blocked')item.status.textContent=msg.message;
+ else if(msg.state==='ready')item.status.textContent='播放器已就绪；若未自动开始，请点击播放器内的播放键。';
  else item.status.textContent='';
 });
 dialog.addEventListener('click',event=>{const btn=event.target.closest('.videoSwitch');if(btn)showVideo(btn)});
