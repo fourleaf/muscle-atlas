@@ -8,7 +8,7 @@
 - 康复练习与徒手健身模式，内置动作动画与来源链接。
 - 按标题和描述匹配的刀刻特 Yao 视频，支持 YouTube 页内播放。
 - 横竖屏适配、全屏播放、上下集切换，以及方向键切换视频（页面获得焦点时）。
-- 视频收藏、收藏置顶与「我的收藏」。收藏保存于当前浏览器的 localStorage。
+- 视频收藏、收藏置顶与「我的收藏」。收藏保存于项目目录的 `favorites.json`，读写需要运行视频版启动文件（macOS 双击 `双击启动视频版-Mac.command`，Windows 双击 `双击启动视频版-Windows.bat`）。浏览器原有收藏会在连接本地服务成功后自动迁移。该文件已加入 Git 忽略列表。
 
 ## 本地运行
 
@@ -18,16 +18,27 @@
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-浏览器打开 http://127.0.0.1:8000 。macOS 也可双击 `启动视频版.command`，通过端口 19428 启动。
+浏览器打开 http://127.0.0.1:8000 。
+
+也可以用视频版启动文件代替手动命令（端口 19428，自动打开浏览器，并支持本地视频与收藏保存）：
+
+- macOS：双击 `双击启动视频版-Mac.command`
+- Windows：双击 `双击启动视频版-Windows.bat`（需已安装 Python 3，安装时勾选 “Add python.exe to PATH”）
+
+使用期间请保留弹出的终端 / 命令行窗口；按 Control+C（Windows 为 Ctrl+C）或直接关闭窗口即可结束服务。
 
 直接打开 `index.html` 可浏览图谱；YouTube 播放建议使用上述 HTTP 服务。视频需要网络能够访问 YouTube，并受平台及发布者的嵌入限制影响。
 
 ## 文件
 
 - `index.html`：页面、动画、交互及内嵌视频目录。
-- `youtube-player.html`：YouTube 播放器包装页。
+- `youtube-player.html`：播放器包装页（有本地视频时播放本地文件，否则回退 YouTube）。
+- `local-videos.js`：本地视频索引（视频编号 → 文件名、标题、时长、分辨率）。
+- `videos/`：本地视频 MP4 文件。
 - `dr-yao-catalog.json`：视频目录与部位匹配资料；页面运行使用 HTML 内的副本。
-- `启动视频版.command`：macOS 本地服务启动脚本。
+- `atlas-server.py`：本地视频服务（端口 19428，提供页面、视频分段读取与收藏读写）。
+- `双击启动视频版-Mac.command`：macOS 启动文件，双击运行。
+- `双击启动视频版-Windows.bat`：Windows 启动文件，双击运行。
 
 ## 内容与来源
 
